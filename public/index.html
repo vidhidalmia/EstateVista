@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateVista | Premier Real Estate Portal</title>
+    <style>
+        /* --- ELEGANT AESTHETIC PALETTE (WARM OBSIDIAN & CHAMPAGNE GOLD) --- */
+        :root {
+            --bg-base: #0b0f19;
+            --bg-surface: #121826;
+            --bg-element: #1a2235;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            
+            /* Premium Aesthetic Accents */
+            --primary-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #e11d48 100%);
+            --accent-gold: #fbbf24;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-sage: #34d399;
+            --accent-indigo: #6366f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* --- NAVIGATION --- */
+        header { 
+            background: rgba(18, 24, 38, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06); 
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; 
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { 
+            font-size: 1.6rem; font-weight: 800; 
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #fb7185 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px; cursor: pointer; 
+        }
+        
+        .nav-links { display: flex; gap: 1.25rem; align-items: center; }
+        .nav-item { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+        .nav-item:hover, .nav-item.active { color: var(--accent-gold); }
+        .fav-count { background: var(--accent-rose); color: white; padding: 0.15rem 0.5rem; border-radius: 99px; font-size: 0.75rem; margin-left: 0.25rem; }
+
+        .user-badge { color: var(--text-main); font-size: 0.85rem; font-weight: 500; background: var(--bg-base); padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .logout-btn { background: none; border: 1px solid var(--accent-rose); color: var(--accent-rose); padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
+        .logout-btn:hover { background-color: var(--accent-rose); color: white; }
+
+        main { flex: 1; padding: 2rem; max-width: 1400px; width: 100%; margin: 0 auto; }
+        
+        .app-screen { display: none; animation: pageFade 0.25s ease-in-out; }
+        .app-screen.active { display: block; }
+        @keyframes pageFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- AUTH / PORTAL SCREEN --- */
+        .portal-hero { text-align: center; max-width: 650px; margin: 3rem auto 2rem auto; }
+        .portal-hero h1 { 
+            font-size: 3rem; margin-bottom: 1rem; font-weight: 900; 
+            background: linear-gradient(135deg, #ffffff 0%, #f59e0b 50%, #e11d48 100%);
+            background-clip: text;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .portal-hero p { color: var(--text-muted); font-size: 1.15rem; line-height: 1.6; }
+
+        .portal-choice-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .portal-choice-btn { background: var(--bg-base); border: 1px solid rgba(255,255,255,0.08); color: var(--text-muted); padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .portal-choice-btn.active { background: var(--primary-gradient); color: white; border-color: transparent; }
+
+        .auth-container { max-width: 420px; margin: 0 auto 3rem auto; background-color: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 2rem; box-shadow: 0 20px 30px -10px rgba(0,0,0,0.6); }
+        .auth-toggle { text-align: center; margin-top: 1rem; color: var(--text-muted); font-size: 0.875rem; cursor: pointer; text-decoration: underline; }
+
+        /* --- FILTERS & CARDS --- */
+        .filter-card { 
+            background-color: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); 
+            border-radius: 16px; padding: 1.5rem; margin-bottom: 2.5rem; 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;
+        }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .property-card { 
+            background-color: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.06); 
+            border-radius: 16px; overflow: hidden; transition: transform 0.25s, border-color 0.25s; 
+            display: flex; flex-direction: column; position: relative;
+        }
+        .property-card:hover { transform: translateY(-4px); border-color: rgba(245, 158, 11, 0.4); }
+        
+        .card-image-wrap { height: 200px; background-color: var(--bg-element); position: relative; overflow: hidden; }
+        .card-image { width: 100%; height: 100%; object-fit: cover; }
+        
+        .fav-btn { 
+            position: absolute; top: 1rem; right: 1rem; background: rgba(11, 15, 25, 0.75); 
+            backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; 
+            justify-content: center; cursor: pointer; color: var(--text-muted); font-size: 1.2rem; transition: 0.2s;
+        }
+        .fav-btn.active { color: var(--accent-rose); background: rgba(244, 63, 94, 0.2); border-color: var(--accent-rose); }
+
+        .card-content { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .property-price { font-size: 1.5rem; font-weight: 800; color: #34d399; margin: 0.5rem 0; }
+        .property-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-main); }
+        .property-location { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.3rem; }
+        
+        .property-specs { display: flex; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.75rem; }
+        .spec-item { display: flex; align-items: center; gap: 0.3rem; }
+
+        /* --- BUTTONS & FORMS --- */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 0.75rem 1rem; background-color: var(--bg-base); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: var(--text-main); font-size: 0.95rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-gold); }
+        
+        .btn { 
+            display: inline-block; background: var(--primary-gradient); color: white; 
+            padding: 0.75rem 1.5rem; border: none; border-radius: 10px; font-weight: 700; 
+            cursor: pointer; text-align: center; transition: opacity 0.2s, transform 0.1s; width: 100%; 
+        }
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn-secondary { background-color: var(--bg-element); color: var(--text-main); }
+        .btn-secondary:hover { background-color: #26334d; }
+        .btn-danger { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); }
+
+        .badge { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); padding: 0.25rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; color: #fde047; width: fit-content; }
+
+        /* --- MODAL --- */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display:none; justify-content:center; align-items:center; z-index:1000; }
+        .modal-overlay.active { display: flex; }
+        .modal-card { background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 2rem; max-width: 500px; width: 90%; }
+
+        /* --- TABLES --- */
+        .table-container { overflow-x: auto; background-color: var(--bg-surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 1rem 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; }
+        th { background-color: rgba(0,0,0,0.3); color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Nav -->
+    <header>
+        <div class="logo" onclick="handleLogoClick()">EstateVista 🏙️</div>
+        <nav class="nav-links" id="app-navbar"></nav>
+    </header>
+
+    <main>
+        <!-- ================= HOME / LOGIN GATEWAY ================= -->
+        <section id="screen-home" class="app-screen active">
+            <div class="portal-hero">
+                <h1>Welcome to EstateVista</h1>
+                <p>Sign in to browse curated luxury homes, manage your saved property portfolio, or access the administration desk.</p>
+            </div>
+
+            <div class="auth-container">
+                <div class="portal-choice-wrapper">
+                    <button class="portal-choice-btn active" id="choice-user" onclick="swapPortalForm('user')">User Access</button>
+                    <button class="portal-choice-btn" id="choice-admin" onclick="swapPortalForm('admin')">Admin Secure</button>
+                </div>
+                <h2 id="auth-title" style="margin-bottom:1rem; text-align:center;">User Account Portal</h2>
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group" id="name-group" style="display: none;">
+                        <label>Full Display Name</label>
+                        <input type="text" id="auth-name" placeholder="Rohan Gupta">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="auth-email" required placeholder="user@estatevista.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="auth-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn" id="auth-submit-btn">Sign In to Dashboard</button>
+                </form>
+                <p class="auth-toggle" id="auth-toggle-mode" onclick="toggleAuthMode()">New visitor? Register profile here</p>
+            </div>
+        </section>
+
+        <!-- ================= PROPERTY LISTINGS & FILTERS ================= -->
+        <section id="screen-listings" class="app-screen">
+            <div style="margin-bottom: 2rem;">
+                <h2>Explore Premier Real Estate</h2>
+                <p style="color: var(--text-muted);">Browse luxury apartments, villas, and penthouses across prime locations.</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-card">
+                <div class="form-group" style="margin:0;">
+                    <label>Search Location / Title</label>
+                    <input type="text" id="filter-search" placeholder="e.g. Mumbai, Villa, Penthouse..." oninput="applyFilters()">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Property Type</label>
+                    <select id="filter-type" onchange="applyFilters()">
+                        <option value="All">All Types</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Villa">Villa</option>
+                        <option value="Penthouse">Penthouse</option>
+                        <option value="Plot">Plot</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Max Price (₹)</label>
+                    <select id="filter-price" onchange="applyFilters()">
+                        <option value="All">Any Price</option>
+                        <option value="10000000">Up to ₹1 Cr</option>
+                        <option value="30000000">Up to ₹3 Cr</option>
+                        <option value="70000000">Up to ₹7 Cr</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="grid-3" id="listings-grid"></div>
+        </section>
+
+        <!-- ================= FAVOURITE PROPERTIES ================= -->
+        <section id="screen-favourites" class="app-screen">
+            <h2>Your Saved Favourite Properties</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Quick access to all homes and spaces you bookmarked.</p>
+            <div class="grid-3" id="favourites-grid"></div>
+        </section>
+
+        <!-- ================= ADMIN PANEL ================= -->
+        <section id="screen-admin" class="app-screen">
+            <h2>Admin Operations Panel</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Manage real estate catalog listings and inspect incoming lead inquiries.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem; align-items: start;">
+                <!-- Add Property Form -->
+                <div class="card">
+                    <h3 id="form-title-text">Add New Listing</h3>
+                    <form id="property-form" onsubmit="handleFormSubmit(event)">
+                        <input type="hidden" id="edit-id">
+                        <div class="form-group"><label>Property Title</label><input type="text" id="prop-title" required placeholder="e.g. Sea View Luxury Apartment"></div>
+                        <div class="form-group"><label>Location / City</label><input type="text" id="prop-location" required placeholder="e.g. Bandra, Mumbai"></div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                            <div class="form-group"><label>Type</label>
+                                <select id="prop-type" required>
+                                    <option value="Apartment">Apartment</option>
+                                    <option value="Villa">Villa</option>
+                                    <option value="Penthouse">Penthouse</option>
+                                    <option value="Plot">Plot</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label>Price (₹ INR)</label><input type="number" id="prop-price" required placeholder="12500000"></div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                            <div class="form-group"><label>Bedrooms (BHK)</label><input type="number" id="prop-beds" required min="0" value="2"></div>
+                            <div class="form-group"><label>Area (Sq Ft)</label><input type="number" id="prop-sqft" required min="100" placeholder="1200"></div>
+                        </div>
+                        <div class="form-group"><label>Image URL</label><input type="url" id="prop-image" required placeholder="https://images.unsplash.com/photo-..."></div>
+                        <div class="form-group"><label>Owner / Agent Name</label><input type="text" id="prop-owner" required placeholder="Rajesh Sharma"></div>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button type="submit" class="btn" id="form-submit-btn">Publish Listing</button>
+                            <button type="button" class="btn btn-secondary" id="form-cancel-btn" style="display:none;" onclick="resetForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Received Inquiries -->
+                <div class="card">
+                    <h3>Owner Contact Inquiries</h3>
+                    <div class="table-container" style="max-height: 480px; overflow-y: auto;">
+                        <table>
+                            <thead><tr><th>Property</th><th>User Details</th><th>Message</th></tr></thead>
+                            <tbody id="inquiries-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Listings Table -->
+            <h3>Existing Property Catalog</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Title</th><th>Type</th><th>Location</th><th>Price</th><th>Actions</th></tr></thead>
+                    <tbody id="admin-listings-table"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Contact Owner Modal -->
+    <div class="modal-overlay" id="contact-modal">
+        <div class="modal-card">
+            <h3 id="modal-prop-title" style="margin-bottom:0.5rem;">Contact Property Owner</h3>
+            <p id="modal-owner-name" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;"></p>
+            <form onsubmit="submitContactForm(event)">
+                <input type="hidden" id="modal-prop-id">
+                <div class="form-group"><label>Your Full Name</label><input type="text" id="contact-name" required placeholder="Rohan Gupta"></div>
+                <div class="form-group"><label>Your Phone Number</label><input type="tel" id="contact-phone" required placeholder="+91 98765 43210"></div>
+                <div class="form-group"><label>Message</label><textarea id="contact-msg" rows="3" required placeholder="I am interested in this property. Please call me back."></textarea></div>
+                <div style="display:flex; gap:0.5rem;">
+                    <button type="submit" class="btn">Send Inquiry</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeContactModal()">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT SYSTEM ENGINE -->
+    <script>
+        let users = JSON.parse(localStorage.getItem('ev_users')) || [
+            { email: 'user@estatevista.com', name: 'Rohan Gupta', role: 'user', password: 'password' }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('ev_curr_user')) || null;
+
+        let properties = JSON.parse(localStorage.getItem('ev_properties')) || [
+            { id: "p1", title: "Skyline Luxury Penthouse", type: "Penthouse", location: "Worli, Mumbai", price: 45000000, beds: 4, sqft: 3200, owner: "Anand Verma", image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80" },
+            { id: "p2", title: "Greenfield Garden Villa", type: "Villa", location: "Jubilee Hills, Hyderabad", price: 28000000, beds: 3, sqft: 2400, owner: "Priya Reddy", image: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80" },
+            { id: "p3", title: "Urban Height Apartment", type: "Apartment", location: "Whitefield, Bengaluru", price: 8500000, beds: 2, sqft: 1250, owner: "Kiran Kumar", image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" },
+            { id: "p4", title: "Elysium Beachfront Haven", type: "Villa", location: "Anjuna, Goa", price: 65000000, beds: 5, sqft: 4500, owner: "Siddharth Roy", image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80" },
+            { id: "p5", title: "Silicon Hub Residency", type: "Apartment", location: "Outer Ring Road, Bengaluru", price: 11000000, beds: 3, sqft: 1550, owner: "Meera Nair", image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80" },
+            { id: "p6", title: "Royal Palms Gated Plot", type: "Plot", location: "East Coast Road, Chennai", price: 9500000, beds: 0, sqft: 2400, owner: "Venkatesh Iyer", image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80" },
+            { id: "p7", title: "The Grand Regent Duplex", type: "Penthouse", location: "Golf Course Road, Gurugram", price: 38000000, beds: 4, sqft: 3100, owner: "Vikramjit Singh", image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80" },
+            { id: "p8", title: "Serene Hilltop Cottage", type: "Villa", location: "Kodaikanal, Tamil Nadu", price: 17500000, beds: 3, sqft: 2100, owner: "David Miller", image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=800&q=80" },
+            { id: "p9", title: "Metropolis Smart Towers", type: "Apartment", location: "HITEC City, Hyderabad", price: 13500000, beds: 2, sqft: 1380, owner: "Sunita Agarwal", image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" },
+            { id: "p10", title: "Heritage Colonial Estate", type: "Villa", location: "Alipore, Kolkata", price: 52000000, beds: 6, sqft: 5200, owner: "Debashis Banerjee", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" }
+        ];
+
+        let favourites = JSON.parse(localStorage.getItem('ev_favourites')) || ["p1", "p4"];
+        let inquiries = JSON.parse(localStorage.getItem('ev_inquiries')) || [
+            { id: "i1", propTitle: "Skyline Luxury Penthouse", userName: "Amit Patel", phone: "+91 9988776655", msg: "Is price negotiable?" }
+        ];
+
+        let currentPortalMode = 'user';
+        let isLoginMode = true;
+
+        function updateStorage() {
+            localStorage.setItem('ev_users', JSON.stringify(users));
+            localStorage.setItem('ev_curr_user', JSON.stringify(currentUser));
+            localStorage.setItem('ev_properties', JSON.stringify(properties));
+            localStorage.setItem('ev_favourites', JSON.stringify(favourites));
+            localStorage.setItem('ev_inquiries', JSON.stringify(inquiries));
+        }
+
+        function formatINR(val) {
+            return "₹" + Number(val).toLocaleString('en-IN');
+        }
+
+        function navigateTo(screenId) {
+            document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+
+            if (screenId === 'listings') renderListings();
+            if (screenId === 'favourites') renderFavourites();
+            if (screenId === 'admin') renderAdminSuite();
+
+            renderNavbarSystem();
+            window.scrollTo(0, 0);
+        }
+
+        function renderNavbarSystem() {
+            const navbar = document.getElementById('app-navbar');
+            navbar.innerHTML = '';
+
+            const activeScreen = document.querySelector('.app-screen.active').id;
+
+            if (!currentUser) {
+                navbar.innerHTML = `
+                    <span class="nav-item ${activeScreen === 'screen-home' ? 'active' : ''}" onclick="navigateTo('home')">Portal Sign In</span>
+                `;
+                return;
+            }
+
+            if (currentUser.role === 'admin') {
+                navbar.innerHTML = `
+                    <span class="nav-item ${activeScreen === 'screen-admin' ? 'active' : ''}" onclick="navigateTo('admin')">Admin Panel</span>
+                    <span class="nav-item ${activeScreen === 'screen-listings' ? 'active' : ''}" onclick="navigateTo('listings')">Properties Catalog</span>
+                    <span class="user-badge">${currentUser.name} (ADMIN)</span>
+                    <button class="logout-btn" onclick="logout()">Sign Out</button>
+                `;
+                return;
+            }
+
+            navbar.innerHTML = `
+                <span class="nav-item ${activeScreen === 'screen-listings' ? 'active' : ''}" onclick="navigateTo('listings')">Properties</span>
+                <span class="nav-item ${activeScreen === 'screen-favourites' ? 'active' : ''}" onclick="navigateTo('favourites')">
+                    Favourites <span class="fav-count" id="fav-badge">${favourites.length}</span>
+                </span>
+                <span class="user-badge">${currentUser.name}</span>
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+            `;
+        }
+
+        function handleLogoClick() {
+            if (!currentUser) navigateTo('home');
+            else navigateTo(currentUser.role === 'admin' ? 'admin' : 'listings');
+        }
+
+        /* --- AUTHENTICATION HANDLERS --- */
+        function swapPortalForm(portalMode) {
+            currentPortalMode = portalMode;
+            document.getElementById('choice-user').classList.remove('active');
+            document.getElementById('choice-admin').classList.remove('active');
+            document.getElementById('auth-form').reset();
+            isLoginMode = true;
+            document.getElementById('name-group').style.display = "none";
+
+            if (portalMode === 'user') {
+                document.getElementById('choice-user').classList.add('active');
+                document.getElementById('auth-title').innerText = "User Account Portal";
+                document.getElementById('auth-submit-btn').innerText = "Sign In to Dashboard";
+                document.getElementById('auth-toggle-mode').style.display = "block";
+                document.getElementById('auth-toggle-mode').innerText = "New visitor? Register profile here";
+            } else {
+                document.getElementById('choice-admin').classList.add('active');
+                document.getElementById('auth-title').innerText = "Admin Security Terminal";
+                document.getElementById('auth-submit-btn').innerText = "Secure Admin Login";
+                document.getElementById('auth-toggle-mode').style.display = "none";
+            }
+        }
+
+        function toggleAuthMode() {
+            if (currentPortalMode === 'admin') return;
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? "User Account Portal" : "Create Visitor Profile";
+            document.getElementById('auth-submit-btn').innerText = isLoginMode ? "Sign In to Dashboard" : "Register Profile";
+            document.getElementById('name-group').style.display = isLoginMode ? "none" : "block";
+            document.getElementById('auth-toggle-mode').innerText = isLoginMode ? "New visitor? Register profile here" : "Already registered? Login";
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+
+            if (isLoginMode) {
+                let found;
+
+if (currentPortalMode === 'admin') {
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert('Login failed. Check your email and password.');
+            return;
+        }
+
+        found = data.user;
+    } catch {
+        alert('Could not reach the login service. Open the app through the Node server and try again.');
+        return;
+    }
+} else {
+    found = users.find(u => u.email === email && u.password === password);
+}
+                if (found) {
+                    if (currentPortalMode === 'admin' && found.role !== 'admin') {
+                        alert("Access Failure: Clearances mismatch.");
+                        return;
+                    }
+                    currentUser = found;
+                    updateStorage();
+                    navigateTo(currentUser.role === 'admin' ? 'admin' : 'listings');
+                } else {
+                    alert("Incorrect credentials.");
+                }
+            } else {
+                const name = document.getElementById('auth-name').value.trim();
+                if (users.some(u => u.email === email)) {
+                    alert("Email address already registered.");
+                    return;
+                }
+                const newProfile = { email, name, role: 'user', password };
+                users.push(newProfile);
+                currentUser = newProfile;
+                updateStorage();
+                navigateTo('listings');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            updateStorage();
+            navigateTo('home');
+        }
+
+        /* --- LISTINGS & FAVOURITES --- */
+        function toggleFavourite(id, event) {
+            event.stopPropagation();
+            if (favourites.includes(id)) {
+                favourites = favourites.filter(fId => fId !== id);
+            } else {
+                favourites.push(id);
+            }
+            updateStorage();
+            renderNavbarSystem();
+            renderListings();
+            renderFavourites();
+        }
+
+        function applyFilters() { renderListings(); }
+
+        function renderListings() {
+            const query = document.getElementById('filter-search').value.toLowerCase();
+            const typeVal = document.getElementById('filter-type').value;
+            const priceVal = document.getElementById('filter-price').value;
+
+            const container = document.getElementById('listings-grid');
+            container.innerHTML = '';
+
+            const filtered = properties.filter(p => {
+                const matchQuery = p.title.toLowerCase().includes(query) || p.location.toLowerCase().includes(query);
+                const matchType = typeVal === 'All' || p.type === typeVal;
+                const matchPrice = priceVal === 'All' || p.price <= Number(priceVal);
+                return matchQuery && matchType && matchPrice;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">No matching properties found.</p>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const isFav = favourites.includes(p.id);
+                container.innerHTML += `
+                    <div class="property-card">
+                        <div class="card-image-wrap">
+                            <img src="${p.image}" class="card-image" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80'">
+                            <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavourite('${p.id}', event)">♥</button>
+                        </div>
+                        <div class="card-content">
+                            <div>
+                                <span class="badge">${p.type}</span>
+                                <div class="property-price">${formatINR(p.price)}</div>
+                                <div class="property-title">${p.title}</div>
+                                <div class="property-location">📍 ${p.location}</div>
+                                <div class="property-specs">
+                                    <span class="spec-item">🛏️ ${p.beds > 0 ? p.beds + ' BHK' : 'Plot Land'}</span>
+                                    <span class="spec-item">📐 ${p.sqft} sq ft</span>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="openContactModal('${p.id}')">Contact Owner</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderFavourites() {
+            const container = document.getElementById('favourites-grid');
+            container.innerHTML = '';
+            const favProps = properties.filter(p => favourites.includes(p.id));
+
+            if (favProps.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">No saved favourite properties yet.</p>`;
+                return;
+            }
+
+            favProps.forEach(p => {
+                container.innerHTML += `
+                    <div class="property-card">
+                        <div class="card-image-wrap">
+                            <img src="${p.image}" class="card-image" alt="${p.title}">
+                            <button class="fav-btn active" onclick="toggleFavourite('${p.id}', event)">♥</button>
+                        </div>
+                        <div class="card-content">
+                            <div>
+                                <span class="badge">${p.type}</span>
+                                <div class="property-price">${formatINR(p.price)}</div>
+                                <div class="property-title">${p.title}</div>
+                                <div class="property-location">📍 ${p.location}</div>
+                            </div>
+                            <button class="btn" onclick="openContactModal('${p.id}')">Contact Owner</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        /* --- CONTACT OWNER MODAL --- */
+        function openContactModal(id) {
+            const p = properties.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('modal-prop-id').value = p.id;
+            document.getElementById('modal-prop-title').innerText = p.title;
+            document.getElementById('modal-owner-name').innerText = `Owner/Agent: ${p.owner}`;
+            
+            if (currentUser) {
+                document.getElementById('contact-name').value = currentUser.name;
+            }
+            document.getElementById('contact-modal').classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contact-modal').classList.remove('active');
+        }
+
+        function submitContactForm(e) {
+            e.preventDefault();
+            const pId = document.getElementById('modal-prop-id').value;
+            const p = properties.find(item => item.id === pId);
+            const userName = document.getElementById('contact-name').value.trim();
+            const phone = document.getElementById('contact-phone').value.trim();
+            const msg = document.getElementById('contact-msg').value.trim();
+
+            inquiries.push({
+                id: 'i_' + Date.now(),
+                propTitle: p ? p.title : 'Property Inquiry',
+                userName, phone, msg
+            });
+
+            updateStorage();
+            alert("Your inquiry has been logged and sent to the property owner!");
+            closeContactModal();
+            e.target.reset();
+        }
+
+        /* --- ADMIN FUNCTIONS --- */
+        function renderAdminSuite() {
+            const table = document.getElementById('admin-listings-table');
+            table.innerHTML = '';
+            properties.forEach(p => {
+                table.innerHTML += `
+                    <tr>
+                        <td><strong>${p.title}</strong></td>
+                        <td><span class="badge">${p.type}</span></td>
+                        <td>${p.location}</td>
+                        <td style="color:#34d399; font-weight:700;">${formatINR(p.price)}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding:0.3rem 0.6rem; width:auto; font-size:0.8rem;" onclick="editProperty('${p.id}')">Edit</button>
+                            <button class="btn btn-danger" style="padding:0.3rem 0.6rem; width:auto; font-size:0.8rem;" onclick="deleteProperty('${p.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const inqTable = document.getElementById('inquiries-table');
+            inqTable.innerHTML = '';
+            inquiries.forEach(i => {
+                inqTable.innerHTML += `
+                    <tr>
+                        <td><strong>${i.propTitle}</strong></td>
+                        <td>${i.userName}<br><small style="color:var(--text-muted);">${i.phone}</small></td>
+                        <td>${i.msg}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const title = document.getElementById('prop-title').value.trim();
+            const location = document.getElementById('prop-location').value.trim();
+            const type = document.getElementById('prop-type').value;
+            const price = Number(document.getElementById('prop-price').value);
+            const beds = Number(document.getElementById('prop-beds').value);
+            const sqft = Number(document.getElementById('prop-sqft').value);
+            const image = document.getElementById('prop-image').value.trim();
+            const owner = document.getElementById('prop-owner').value.trim();
+
+            if (editId) {
+                const item = properties.find(p => p.id === editId);
+                if (item) {
+                    Object.assign(item, { title, location, type, price, beds, sqft, image, owner });
+                }
+            } else {
+                properties.push({ id: 'p_' + Date.now(), title, location, type, price, beds, sqft, image, owner });
+            }
+
+            updateStorage();
+            resetForm();
+            renderAdminSuite();
+        }
+
+        function editProperty(id) {
+            const p = properties.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('edit-id').value = p.id;
+            document.getElementById('prop-title').value = p.title;
+            document.getElementById('prop-location').value = p.location;
+            document.getElementById('prop-type').value = p.type;
+            document.getElementById('prop-price').value = p.price;
+            document.getElementById('prop-beds').value = p.beds;
+            document.getElementById('prop-sqft').value = p.sqft;
+            document.getElementById('prop-image').value = p.image;
+            document.getElementById('prop-owner').value = p.owner;
+
+            document.getElementById('form-title-text').innerText = "Edit Property Details";
+            document.getElementById('form-submit-btn').innerText = "Save Changes";
+            document.getElementById('form-cancel-btn').style.display = "inline-block";
+        }
+
+        function resetForm() {
+            document.getElementById('property-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-title-text').innerText = "Add New Listing";
+            document.getElementById('form-submit-btn').innerText = "Publish Listing";
+            document.getElementById('form-cancel-btn').style.display = "none";
+        }
+
+        function deleteProperty(id) {
+            if (confirm("Are you sure you want to remove this property listing?")) {
+                properties = properties.filter(p => p.id !== id);
+                favourites = favourites.filter(fId => fId !== id);
+                updateStorage();
+                renderNavbarSystem();
+                renderAdminSuite();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (currentUser) {
+                navigateTo(currentUser.role === 'admin' ? 'admin' : 'listings');
+            } else {
+                navigateTo('home');
+            }
+        });
+    </script>
+</body>
+</html>
